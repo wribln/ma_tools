@@ -142,7 +142,7 @@ def main(
 
                 i_column_rc = di_params['region_code']
                 s_item_rc = sl_row[i_column_rc].strip()
-                if s_item_rc:
+                if not s_item_rc:
                     o_error.report_missing_field(
                         o_reader.line_num,
                         sl_labels[i_column_rc]
@@ -164,7 +164,7 @@ def main(
                 i_column_cn = di_params['country_name']
                 s_item_cn = sl_row[i_column_cn].strip()
 
-                if s_item_cn:
+                if not s_item_cn:
                     o_error.report_missing_field(
                         o_reader.line_num,
                         sl_labels[i_column_cn]
@@ -174,13 +174,13 @@ def main(
                 s_item_rn = sl_row[i_column_rn].strip()
 
                 if len(s_item_rc) > 2:  # have a region code
-                    if s_item_rn:
+                    if not s_item_rn:
                         o_error.report_missing_field(
                             o_reader.line_num,
                             sl_labels[i_column_rn]
                         )
                 else:  # no region code
-                    if not s_item_rn:
+                    if s_item_rn:
                         o_error.report_with_std_msg(
                             o_reader.line_num,
                             sl_labels[i_column_rn],
@@ -254,7 +254,7 @@ def main(
                     # empty items are permitted when not required
 
                     s_check_item = sl_row[i_column].strip()
-                    if s_check_item:
+                    if not s_check_item:
                         if b_required:
                             o_error.report_with_std_msg(
                                 o_reader.line_num,
@@ -266,7 +266,7 @@ def main(
                     # must not permit newlines within strings as they
                     # are counted by o_reader.line_num
 
-                    if not re.findall('\n', sl_row[i_column]):
+                    if re.findall('\n', sl_row[i_column]):
                         o_error.report_with_std_msg(
                             o_reader.line_num,
                             sl_labels[i_column],
@@ -297,7 +297,7 @@ def main(
                 # if a place is given, region must also be given
 
                 if b_pass_basic_checks('place', sl_row):
-                    if not s_check_item:
+                    if s_check_item:
                         if b_pass_basic_checks('region', sl_row, True):
                             pass
                         else:
@@ -349,7 +349,7 @@ def main(
                     s_check_item = s_backup_path + s_check_item
                     s_basename = basename(s_check_item)
                     s_file_no_ext = splitext(s_basename)[0]
-                    if not s_backup_filename and \
+                    if s_backup_filename and \
                             s_file_no_ext != s_backup_filename:
                         o_error.report_with_std_msg(
                             o_reader.line_num,

@@ -18,6 +18,7 @@ from lib import ConfigParams as CP
 from lib import ErrorReports as ER
 from lib import report_log
 from lib import s_fix_url_for_html
+from lib import s_format_date
 
 
 def main(s_config_filename: str) -> None:
@@ -196,23 +197,8 @@ def main(s_config_filename: str) -> None:
         if s_item is None:
             s_item = ''
         else:
-            ls_item = s_item.split('-')
-            if len(ls_item) == 1:
-                s_item = datetime.date(
-                    int(ls_item[0]), 1, 1).strftime('%Y')
-            elif len(ls_item) == 2:
-                s_item = datetime.date(
-                    int(ls_item[0]),
-                    int(ls_item[1]),
-                    1).strftime('%B %Y')
-            elif len(ls_item) == 3:
-                s_item = datetime.date(
-                    int(ls_item[0]),
-                    int(ls_item[1]),
-                    int(ls_item[2])).strftime('%d. %B %Y')
-            else:
-                s_item = ''
-        if not s_item:
+            s_item = s_format_date(s_item) or ''
+        if s_item:
             o_output_file.write(', {0}'.format(s_item))
         o_output_file.write('.<br />\n')
 
