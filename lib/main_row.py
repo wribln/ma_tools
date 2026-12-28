@@ -93,8 +93,7 @@ def i_archive_and_copy(
             print(">>> No files found: {0}*.*".format(s_path_prefix))
             return 2
 
-        s_archive_name, ltp_members = tp_plan(
-            ls_files, s_path_prefix, s_filename)
+        s_archive_name, ltp_members = tp_plan(ls_files, s_filename)
     except ArchiveError as o_this_error:
         print(">>> {0}".format(o_this_error))
         return 3
@@ -112,8 +111,7 @@ def i_archive_and_copy(
     # archive
 
     try:
-        s_archive_name = s_archive(
-            ls_files, s_path_prefix, s_filename, ls_dest_dirs)
+        s_archive_name = s_archive(ls_files, s_filename, ls_dest_dirs)
     except ArchiveError as o_this_error:
         print(">>> Not archived: {0}".format(o_this_error))
         print("The original files have not been removed.")

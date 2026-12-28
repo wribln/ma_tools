@@ -48,17 +48,16 @@ def ls_find_files(s_path_prefix: str) -> list:
     return sorted(ls_result)
 
 
-def tp_plan(
-        ls_files: list,
-        s_path_prefix: str,
-        s_new_name: str) -> tuple:
+def tp_plan(ls_files: list, s_new_name: str) -> tuple:
     """
     Plan the archive: returns a tuple (archive file name, list of
     tuples (source file, name inside archive)).
 
-    A single file is archived under s_new_name plus its extension;
-    several files are zipped into s_new_name.zip, each keeping its
-    original (short) file name inside the zip.
+    A single file is archived under s_new_name plus its extension.
+    Several files are zipped into s_new_name.zip; inside the zip each
+    file is named s_new_name plus its extension. If several files have
+    the same extension, they are numbered in order: s_new_name_1.jpg,
+    s_new_name_2.jpg, ...
     """
     assert ls_files, 'ls_files must not be empty'
     assert s_new_name, 's_new_name must not be empty'
@@ -67,14 +66,29 @@ def tp_plan(
         s_ext = os.path.splitext(ls_files[0])[1]
         return (s_new_name + s_ext, [(ls_files[0], s_new_name + s_ext)])
 
-    ltp_members = [
-        (s_file, os.path.basename(s_file)) for s_file in ls_files]
+    # count files per extension (case-insensitive)
+
+    di_count = {}
+    for s_file in ls_files:
+        s_ext = os.path.splitext(s_file)[1].lower()
+        di_count[s_ext] = di_count.get(s_ext, 0) + 1
+
+    di_seen = {}
+    ltp_members = []
+    for s_file in ls_files:
+        s_ext = os.path.splitext(s_file)[1]
+        s_key = s_ext.lower()
+        if di_count[s_key] == 1:
+            s_member = s_new_name + s_ext
+        else:
+            di_seen[s_key] = di_seen.get(s_key, 0) + 1
+            s_member = '{0}_{1}{2}'.format(s_new_name, di_seen[s_key], s_ext)
+        ltp_members.append((s_file, s_member))
     return (s_new_name + '.zip', ltp_members)
 
 
 def s_archive(
         ls_files: list,
-        s_path_prefix: str,
         s_new_name: str,
         ls_dest_dirs: list) -> str:
     """
@@ -86,7 +100,7 @@ def s_archive(
     can be repeated after a partial failure); an existing file with
     different contents is an error and nothing is changed.
     """
-    s_archive_name, ltp_members = tp_plan(ls_files, s_path_prefix, s_new_name)
+    s_archive_name, ltp_members = tp_plan(ls_files, s_new_name)
 
     for s_dest in ls_dest_dirs:
         if not os.path.isdir(s_dest):

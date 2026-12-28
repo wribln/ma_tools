@@ -33,8 +33,9 @@ Syntax:
                     Without prefix, the filename is put on the clipboard.
                     With a file prefix (relative to work_dir in ma_tools.ini,
                     or a path), the files <prefix>*.* are archived under the
-                    generated filename (zipped, if more than one, keeping
-                    the original short filenames in the zip) to
+                    generated filename (zipped, if more than one; the files
+                    in the zip are named like the archive, numbered if
+                    they have the same extension) to
                     remote_files and ref_files and removed from the work
                     area. Then the archive filename and the HTML snippet
                     are put on the clipboard one after the other for pasting
