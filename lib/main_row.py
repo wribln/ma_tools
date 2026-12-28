@@ -5,11 +5,25 @@ a HTML snippet for a single reference from the clipboard. This is for
 situations when a new reference should be processed quickly for simple
 insertion into an existing list2.htm listing or unto the website (the
 format is to suit radelnohnealter.de/presse)
+
+If a file prefix is given, the whole processing of a new reference is
+guided step by step: the files starting with the prefix are archived
+under the new filename (see lib/archive_files.py), then the archive
+filename and the HTML snippet are put on the clipboard one after the
+other, ready to be pasted into the spreadsheet and the web page.
 """
+import os
 import sys
 import locale
 import re
 import pyperclip
+
+from lib import ConfigParams as CP
+from lib import ErrorReports as ER
+from lib import ArchiveError
+from lib import ls_find_files
+from lib import tp_plan
+from lib import s_archive
 
 from lib import s_format_heading
 from lib import s_format_entry
@@ -42,9 +56,86 @@ def s_format_backup_filename(
     return s_make_backup_filename(s_date_new, s_title, s_subtitle)
 
 
-def main() -> None:
+def s_resolve_prefix(s_prefix: str, s_work_dir: str) -> str:
     """
-    process one record from the clipboard
+    Return the full path prefix: a prefix which is not an absolute path
+    (after expanding ~) is taken relative to the work directory.
+    """
+    s_path = os.path.expanduser(s_prefix)
+    if os.path.isabs(s_path):
+        return s_path
+    return os.path.join(os.path.expanduser(s_work_dir), s_path)
+
+
+def i_archive_and_copy(
+        s_config_filename: str,
+        s_prefix: str,
+        s_filename: str,
+        s_snippet: str) -> int:
+    """
+    Guided processing after the record has been checked: archive the
+    files starting with s_prefix under s_filename, then offer the
+    archive filename and the HTML snippet for pasting.
+    Returns the exit code.
+    """
+    o_params = CP(ER(), s_config_filename)
+    s_path_prefix = s_resolve_prefix(
+        s_prefix, o_params.s_get_config_path('work_dir'))
+    ls_dest_dirs = [
+        os.path.expanduser(o_params.s_get_config_path('remote_files')),
+        os.path.expanduser(o_params.s_get_config_path('ref_files'))]
+
+    # find files and ask for confirmation
+
+    try:
+        ls_files = ls_find_files(s_path_prefix)
+        if not ls_files:
+            print(">>> No files found: {0}*.*".format(s_path_prefix))
+            return 2
+
+        s_archive_name, ltp_members = tp_plan(
+            ls_files, s_path_prefix, s_filename)
+    except ArchiveError as o_this_error:
+        print(">>> {0}".format(o_this_error))
+        return 3
+
+    print("Files to be archived as {0}:".format(s_archive_name))
+    for s_file, s_member in ltp_members:
+        print("  {0}\n    -> {1}".format(s_file, s_member))
+    print("Destinations:")
+    for s_dest in ls_dest_dirs:
+        print("  {0}".format(s_dest))
+    if input("Archive now? [y|N] ").strip().lower() != 'y':
+        print("Nothing archived.")
+        return 4
+
+    # archive
+
+    try:
+        s_archive_name = s_archive(
+            ls_files, s_path_prefix, s_filename, ls_dest_dirs)
+    except ArchiveError as o_this_error:
+        print(">>> Not archived: {0}".format(o_this_error))
+        print("The original files have not been removed.")
+        return 3
+    print("Archived: {0}".format(s_archive_name))
+
+    # paste the archive filename into the spreadsheet,
+    # then the snippet into the web page
+
+    pyperclip.copy(s_archive_name)
+    input("\nThe archive filename is on the clipboard: paste it into the "
+          "spreadsheet,\nthen press Enter. ")
+    pyperclip.copy(s_snippet)
+    input("\nThe HTML snippet is on the clipboard: paste it into the "
+          "web page,\nthen press Enter. ")
+    return 0
+
+
+def main(s_config_filename: str = 'ma_tools.ini', s_prefix: str = None) -> int:
+    """
+    process one record from the clipboard;
+    if s_prefix is given, also archive the files with this prefix
     """
 
     locale.setlocale(locale.LC_ALL, "de_DE.utf-8")
@@ -153,18 +244,21 @@ def main() -> None:
         l_record[_COL_TITLE],
         l_record[_COL_SUBTITLE]
         )
-    print("\n{0}\n".format(s_filename))
-
-    print(s_format_heading(s_region))
-    print(s_format_entry(
+    s_snippet = s_format_heading(s_region) + '\n' + s_format_entry(
         l_record[_COL_TITLE],
         l_record[_COL_SUBTITLE],
         l_record[_COL_URL],
         l_record[_COL_MEDIA],
         l_record[_COL_DATE],
-        s_icon_list))
+        s_icon_list)
+
+    print("\n{0}\n".format(s_filename))
+    print(s_snippet)
     print()
 
-    pyperclip.copy(s_filename)
+    if s_prefix is None:
+        pyperclip.copy(s_filename)
+        return 0
 
-    sys.exit(0)
+    return i_archive_and_copy(
+        s_config_filename, s_prefix, s_filename, s_snippet)

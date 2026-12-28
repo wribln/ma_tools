@@ -13,3 +13,4 @@ from .metadata_check_tools import b_is_valid_path
 from .metadata_check_tools import s_fix_url_for_html
 from .metadata_check_tools import s_make_backup_filename
 from .class_tagstring import *
+from .archive_files import ArchiveError, ls_find_files, tp_plan, s_archive

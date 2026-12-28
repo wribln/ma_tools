@@ -2,6 +2,11 @@
 #
 # process files - to be run after: ma_tools row
 #
+# NOTE: this is now also built into ma_tools: "ma_tools row <prefix>"
+# archives the files, takes the new name from the row itself (no
+# clipboard needed) and guides through pasting the archive filename
+# and the HTML snippet. pf.sh remains usable as a standalone tool.
+#
 # use: pf <file-prefix>
 #
 # a) rename all files with given prefix with prefix in clipboard

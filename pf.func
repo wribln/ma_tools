@@ -2,6 +2,10 @@
 #
 # pf.func - defines the shell function "pf", a short form of pf.sh
 #
+# NOTE: "ma_tools row <prefix>" does the same archiving without the
+# clipboard sequence problems and is the recommended way; pf remains
+# available as a standalone tool.
+#
 # SETUP (once per terminal session, or add the line to ~/.bashrc):
 #
 #       source /path/to/ma_tools/pf.func

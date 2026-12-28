@@ -53,7 +53,9 @@ _LS_CONFIG_ITEMS = ([
         'db_name'],
     [                           # items in fifth section
         'ref_files',
-        'ref_base'],
+        'ref_base',
+        'work_dir',
+        'remote_files'],
     [                           # items in sixth section
         'type_code',
         'type_description']

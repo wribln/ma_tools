@@ -29,6 +29,15 @@ Syntax:
                     perform some checks, output a generated backup filename,
                     and create an HTML snippet suitable for inclusion in the
                     radelnohnealter.de/presse webpage.
+                    (-c, --config, [<prefix>])
+                    Without prefix, the filename is put on the clipboard.
+                    With a file prefix (relative to work_dir in ma_tools.ini,
+                    or a path), the files <prefix>*.* are archived under the
+                    generated filename (zipped, if more than one) to
+                    remote_files and ref_files and removed from the work
+                    area. Then the archive filename and the HTML snippet
+                    are put on the clipboard one after the other for pasting
+                    into the spreadsheet and the web page.
 
             help    outputs this text
 
@@ -92,6 +101,9 @@ def init_argparse() -> ArgumentParser():
     parser.add_argument(
         r'-v', r'--version', action=r'version',
         version=f"{parser.prog} " + MA_VERSION
+    )
+    parser.add_argument(
+        r'prefix', nargs='?', default=None
     )
     parser.add_argument(
         r'-c', r'--config', action=r'store',
@@ -160,8 +172,7 @@ def main():
 
     if args.tool == r'row':
         import lib.main_row
-        lib.main_row.main()
-        sys.exit(0)
+        sys.exit(lib.main_row.main(args.config.name, args.prefix))
 
     if args.tool == r'help':
         parser.print_help()
