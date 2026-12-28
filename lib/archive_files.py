@@ -48,18 +48,30 @@ def ls_find_files(s_path_prefix: str) -> list:
     return sorted(ls_result)
 
 
-def tp_plan(
-        ls_files: list,
-        s_path_prefix: str,
-        s_new_name: str) -> tuple:
+def s_common_stem(ls_files: list) -> str:
+    """
+    Return the part all file names have in common at their start,
+    not counting extensions and trailing separators, e.g.:
+
+    foto.pdf, foto-1.jpg, fotolast.jpg  ->  'foto'
+    foto-1.jpg, foto-2.jpg              ->  'foto'
+    """
+    assert ls_files, 'ls_files must not be empty'
+
+    ls_names = [os.path.splitext(os.path.basename(s_file))[0]
+                for s_file in ls_files]
+    return os.path.commonprefix(ls_names).rstrip('-_ .')
+
+
+def tp_plan(ls_files: list, s_new_name: str) -> tuple:
     """
     Plan the archive: returns a tuple (archive file name, list of
     tuples (source file, name inside archive)).
 
     A single file is archived under s_new_name plus its extension.
     Several files are zipped into s_new_name.zip; inside the zip the
-    prefix of each file name is replaced by s_new_name, so whatever
-    follows the prefix is kept, e.g. for the prefix 'foto':
+    common start of the file names (see s_common_stem) is replaced by
+    s_new_name and the rest of each name is kept, e.g.:
     foto.pdf -> NEW.pdf, foto-1.jpg -> NEW-1.jpg, fotolast.jpg
     -> NEWlast.jpg.
     """
@@ -70,16 +82,15 @@ def tp_plan(
         s_ext = os.path.splitext(ls_files[0])[1]
         return (s_new_name + s_ext, [(ls_files[0], s_new_name + s_ext)])
 
-    n_prefix = len(os.path.basename(s_path_prefix))
+    n_stem = len(s_common_stem(ls_files))
     ltp_members = [
-        (s_file, s_new_name + os.path.basename(s_file)[n_prefix:])
+        (s_file, s_new_name + os.path.basename(s_file)[n_stem:])
         for s_file in ls_files]
     return (s_new_name + '.zip', ltp_members)
 
 
 def s_archive(
         ls_files: list,
-        s_path_prefix: str,
         s_new_name: str,
         ls_dest_dirs: list) -> str:
     """
@@ -91,7 +102,7 @@ def s_archive(
     can be repeated after a partial failure); an existing file with
     different contents is an error and nothing is changed.
     """
-    s_archive_name, ltp_members = tp_plan(ls_files, s_path_prefix, s_new_name)
+    s_archive_name, ltp_members = tp_plan(ls_files, s_new_name)
 
     for s_dest in ls_dest_dirs:
         if not os.path.isdir(s_dest):

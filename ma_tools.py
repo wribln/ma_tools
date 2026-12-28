@@ -34,8 +34,8 @@ Syntax:
                     With a file prefix (relative to work_dir in ma_tools.ini,
                     or a path), the files <prefix>*.* are archived under the
                     generated filename (zipped, if more than one; in the zip
-                    the prefix is replaced by the generated filename and
-                    the rest of each name is kept) to
+                    the common start of the file names is replaced by the
+                    generated filename and the rest of each name is kept) to
                     remote_files and ref_files and removed from the work
                     area. Then the archive filename and the HTML snippet
                     are put on the clipboard one after the other for pasting

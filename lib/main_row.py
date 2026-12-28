@@ -93,17 +93,13 @@ def i_archive_and_copy(
             print(">>> No files found: {0}*.*".format(s_path_prefix))
             return 2
 
-        s_archive_name, ltp_members = tp_plan(
-            ls_files, s_path_prefix, s_filename)
+        s_archive_name, ltp_members = tp_plan(ls_files, s_filename)
     except ArchiveError as o_this_error:
         print(">>> {0}".format(o_this_error))
         return 3
 
     print("Files to be archived as {0}:".format(s_archive_name))
     for s_file, s_member in ltp_members:
-        # the new name is already shown above: abbreviate it here
-        if s_member.startswith(s_filename):
-            s_member = '<new name>' + s_member[len(s_filename):]
         print("  {0}\n    -> {1}".format(s_file, s_member))
     print("Destinations:")
     for s_dest in ls_dest_dirs:
@@ -115,8 +111,7 @@ def i_archive_and_copy(
     # archive
 
     try:
-        s_archive_name = s_archive(
-            ls_files, s_path_prefix, s_filename, ls_dest_dirs)
+        s_archive_name = s_archive(ls_files, s_filename, ls_dest_dirs)
     except ArchiveError as o_this_error:
         print(">>> Not archived: {0}".format(o_this_error))
         print("The original files have not been removed.")
