@@ -32,7 +32,7 @@ def main(s_config_filename: str) -> None:
     o_dbcursor = o_dbconn.cursor()
     s_request = (
         "SELECT EXISTS (SELECT 1 FROM " + CP.METADATA_TABLE +
-        " WHERE ref_copy = '{0}' LIMIT 1);"
+        " WHERE ref_copy = ? LIMIT 1);"
         )
 
     # loop over all files and check if record exists
@@ -41,7 +41,7 @@ def main(s_config_filename: str) -> None:
     n_count_bad = 0
 
     for s_file in os.scandir(s_backup_path):
-        t_result = o_dbcursor.execute(s_request.format(s_file.name))
+        t_result = o_dbcursor.execute(s_request, (s_file.name,))
         if t_result.fetchone()[0]:
             n_count_good += 1
         else:
