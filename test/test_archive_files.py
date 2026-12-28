@@ -57,27 +57,23 @@ class TestArchiveFiles(unittest.TestCase):
         single file: new name + extension, several: zip
         """
         s_name, ltp_members = lib.tp_plan(
-            [os.path.join(self.s_work, 'CSD Titel.pdf')], 'NEW')
+            [os.path.join(self.s_work, 'CSD Titel.pdf')],
+            os.path.join(self.s_work, 'CSD'), 'NEW')
         self.assertEqual(s_name, 'NEW.pdf')
         self.assertEqual(ltp_members[0][1], 'NEW.pdf')
 
+        # the part following the prefix is kept
+
         s_name, ltp_members = lib.tp_plan(
-            [os.path.join(self.s_work, 'CSD_1.jpg'),
-             os.path.join(self.s_work, 'CSD long title.PNG')], 'NEW')
+            [os.path.join(self.s_work, s_file) for s_file in (
+                'foto-1.jpg', 'foto-2.jpg', 'foto-x.jpg',
+                'foto.pdf', 'fotolast.jpg')],
+            os.path.join(self.s_work, 'foto'), 'NEW')
         self.assertEqual(s_name, 'NEW.zip')
         self.assertEqual(
             [s_member for _, s_member in ltp_members],
-            ['NEW.jpg', 'NEW.PNG'])
-
-        # same extension: numbered
-
-        s_name, ltp_members = lib.tp_plan(
-            [os.path.join(self.s_work, 'CSD a.jpg'),
-             os.path.join(self.s_work, 'CSD b.JPG'),
-             os.path.join(self.s_work, 'CSD c.pdf')], 'NEW')
-        self.assertEqual(
-            [s_member for _, s_member in ltp_members],
-            ['NEW_1.jpg', 'NEW_2.JPG', 'NEW.pdf'])
+            ['NEW-1.jpg', 'NEW-2.jpg', 'NEW-x.jpg',
+             'NEW.pdf', 'NEWlast.jpg'])
 
     def test_archive_single(self):
         """
@@ -86,7 +82,8 @@ class TestArchiveFiles(unittest.TestCase):
         s_file = os.path.join(self.s_work, 'CSD a b!.pdf')
         _touch(s_file, 'content')
 
-        s_name = lib.s_archive([s_file], 'NEW', self.ls_dest)
+        s_name = lib.s_archive(
+            [s_file], os.path.join(self.s_work, 'CSD'), 'NEW', self.ls_dest)
 
         self.assertEqual(s_name, 'NEW.pdf')
         self.assertFalse(os.path.exists(s_file))
@@ -105,15 +102,15 @@ class TestArchiveFiles(unittest.TestCase):
         _touch(ls_files[1], 'two')
         _touch(os.path.join(self.s_work, 'unrelated.txt'))
 
-        s_name = lib.s_archive(ls_files, 'NEW', self.ls_dest)
+        s_name = lib.s_archive(ls_files, s_prefix, 'NEW', self.ls_dest)
 
         self.assertEqual(s_name, 'NEW.zip')
         self.assertEqual(os.listdir(self.s_work), ['unrelated.txt'])
         for s_dest in self.ls_dest:
             with zipfile.ZipFile(os.path.join(s_dest, 'NEW.zip')) as o_zip:
                 self.assertEqual(
-                    sorted(o_zip.namelist()), ['NEW.pdf', 'NEW.txt'])
-                self.assertEqual(o_zip.read('NEW.txt'), b'one')
+                    sorted(o_zip.namelist()), ['NEW_1.txt', 'NEW_2 x.pdf'])
+                self.assertEqual(o_zip.read('NEW_1.txt'), b'one')
 
     def test_archive_failures_keep_files(self):
         """
@@ -127,7 +124,7 @@ class TestArchiveFiles(unittest.TestCase):
 
         self.assertRaises(
             lib.ArchiveError, lib.s_archive,
-            [s_file], 'NEW',
+            [s_file], s_prefix, 'NEW',
             [self.s_dest1, os.path.join(self.s_work, 'missing')])
         self.assertTrue(os.path.exists(s_file))
         self.assertEqual(os.listdir(self.s_dest1), [])
@@ -137,7 +134,7 @@ class TestArchiveFiles(unittest.TestCase):
         _touch(os.path.join(self.s_dest2, 'NEW.pdf'), 'other')
         self.assertRaises(
             lib.ArchiveError, lib.s_archive,
-            [s_file], 'NEW', self.ls_dest)
+            [s_file], s_prefix, 'NEW', self.ls_dest)
         self.assertTrue(os.path.exists(s_file))
         self.assertEqual(os.listdir(self.s_dest1), [])
 
@@ -151,7 +148,8 @@ class TestArchiveFiles(unittest.TestCase):
         _touch(os.path.join(self.s_dest1, 'NEW.pdf'), 'content')
 
         self.assertEqual(
-            lib.s_archive([s_file], 'NEW', self.ls_dest),
+            lib.s_archive(
+            [s_file], os.path.join(self.s_work, 'CSD'), 'NEW', self.ls_dest),
             'NEW.pdf')
         self.assertFalse(os.path.exists(s_file))
         self.assertTrue(os.path.exists(os.path.join(self.s_dest2, 'NEW.pdf')))
