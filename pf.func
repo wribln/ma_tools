@@ -1,9 +1,53 @@
 #!/usr/bin/env bash
 #
-# mit >
-#		source ./pf.func
+# pf.func - defines the shell function "pf", a short form of pf.sh
 #
-# im Terminal starten (works from any directory afterwards)
+# SETUP (once per terminal session, or add the line to ~/.bashrc):
+#
+#       source /path/to/ma_tools/pf.func
+#
+# This file must be sourced, not executed: a script cannot define a
+# function in your current shell if it runs in a child process.
+# Afterwards "pf" can be used from any directory.
+#
+# USAGE:
+#
+#       pf <name-prefix>
+#
+#   <name-prefix> is the start of the file name(s) of the downloaded or
+#   saved files, relative to your home directory (~), for example:
+#
+#       pf Downloads/20251124_Rikscha
+#
+#   is the same as:
+#
+#       /path/to/ma_tools/pf.sh ~/Downloads/20251124_Rikscha
+#
+#   Typical workflow:
+#   1. Run "ma_tools row" for the new row; it puts the suggested
+#      file name (without extension) into the clipboard.
+#   2. Save the file(s) of the article, e.g. in ~/Downloads, with any
+#      common prefix.
+#   3. Run "pf <that prefix>". All files <prefix>*.* are renamed to the
+#      clipboard name, zipped if there is more than one, copied to the
+#      Dropbox and local archive folders, and removed from the work area.
+#
+# DIFFERENCE BETWEEN pf (this function) AND pf.sh:
+#
+#   pf.sh  is the script that does all the work (rename, zip, copy,
+#          clean up; see the description at the top of pf.sh). It
+#          expects one complete path and prefix, and it must be called
+#          with the exact location of the script.
+#
+#   pf     is only a convenience wrapper around pf.sh:
+#          - it finds pf.sh by itself, next to this file, so it works
+#            from any directory (no need to type the script's path)
+#          - it prepends your home directory (~/) to its argument, so
+#            you give a path relative to ~ instead of a full path
+#          It does no work of its own.
+#
+#   Use pf.sh directly for files outside your home directory, for
+#   example: ./pf.sh /mnt/data/scans/20251124_Rikscha
 #
 _pf_dir="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 pf() {
