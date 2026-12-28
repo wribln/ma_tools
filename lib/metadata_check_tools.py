@@ -335,7 +335,8 @@ def s_url_is_alive(url: str) -> str:
 def s_make_filename(s_text: str) -> str:
     """
     Convert the given string to a suitable filename;
-    filename is longer than 56 characters will be trimmed
+    filename is longer than 56 characters will be trimmed.
+    Surrounding white space and trailing underscores are removed.
 
     >>> s_make_filename('test')
     'test'
@@ -347,15 +348,24 @@ def s_make_filename(s_text: str) -> str:
         ' 123456789')
     '123456789_123456789_123456789_123456789_123456789_123456'
 
+    >>> s_make_filename(' test ')
+    'test'
+
+    >>> s_make_filename('test –')
+    'test'
+
+    >>> s_make_filename('a' * 55 + ' b')
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+
     """
-    s_old = s_text.encode('latin-1', 'ignore')
+    s_old = s_text.strip().encode('latin-1', 'ignore')
     s_new = str()
     for i_char in s_old:
         if i_char in _CL_XLAT:
             s_new += chr(i_char)
         elif i_char in _CD_XLAT:
             s_new += _CD_XLAT[i_char]
-    return s_new[:56]
+    return s_new[:56].rstrip('_')
 
 
 def s_make_backup_filename(s_date: str, s_title: str, s_subtitle: str) -> str:
@@ -377,6 +387,8 @@ def s_make_backup_filename(s_date: str, s_title: str, s_subtitle: str) -> str:
 
     """
     assert len(s_date) == 8, 's_date must be exactly 8 characters long'
+    s_title = s_title.strip()
+    s_subtitle = s_subtitle.strip()
     s_filename = s_title
     if not s_title:
         return ''

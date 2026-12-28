@@ -163,7 +163,7 @@ class TestImportValidStringValues(unittest.TestCase):
             lib.s_make_filename(
                 'Ä Ö Ü ä ö ü ß '
             ),
-            'Ae_Oe_Ue_ae_oe_ue_ss_'
+            'Ae_Oe_Ue_ae_oe_ue_ss'
         )
         self.assertEqual(
             lib.s_make_filename(
@@ -177,7 +177,7 @@ class TestImportValidStringValues(unittest.TestCase):
                 ' dash, and some (special) characters ' + u'\u212B'
                 'ê'
             ),
-            'With_a__dash,_and_some_(special)_characters_'
+            'With_a__dash,_and_some_(special)_characters'
         )
 
     def test_s_make_backup_filename(self):

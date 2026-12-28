@@ -350,7 +350,7 @@ def main(
                     s_basename = basename(s_check_item)
                     s_file_no_ext = splitext(s_basename)[0]
                     if s_backup_filename and \
-                            s_file_no_ext != s_backup_filename:
+                            s_file_no_ext.rstrip('_') != s_backup_filename:
                         o_error.report_with_std_msg(
                             o_reader.line_num,
                             sl_labels[i_column],
