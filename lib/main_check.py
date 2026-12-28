@@ -349,7 +349,13 @@ def main(
                     s_check_item = s_backup_path + s_check_item
                     s_basename = basename(s_check_item)
                     s_file_no_ext = splitext(s_basename)[0]
+                    # tag #keepname in notes: accept the name as it is
+                    i_notes = di_params['notes']
+                    o_tags = TagString(
+                        sl_row[i_notes] if i_notes < len(sl_row) else '')
+                    o_tags.with_simple('#keepname')
                     if s_backup_filename and \
+                            not o_tags.b_has_simple_tag('#keepname') and \
                             s_file_no_ext.rstrip('_') != s_backup_filename:
                         o_error.report_with_std_msg(
                             o_reader.line_num,
