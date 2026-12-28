@@ -129,6 +129,12 @@ def i_archive_and_copy(
     pyperclip.copy(s_snippet)
     input("\nThe HTML snippet is on the clipboard: paste it into the "
           "web page,\nthen press Enter. ")
+
+    # the record has been processed: empty the clipboard so that
+    # a second call cannot process the same record again
+
+    pyperclip.copy('')
+    print("\nClipboard emptied.")
     return 0
 
 
@@ -145,6 +151,10 @@ def main(s_config_filename: str = 'ma_tools.ini', s_prefix: str = None) -> int:
 
     s_record = pyperclip.paste()
     l_record = list(s_record.split('\t'))
+
+    if not s_record.strip():
+        print('>>> clipboard is empty: copy a record from the spreadsheet')
+        sys.exit(1)
 
     if len(l_record) < _COL_COUNT:
         print(
