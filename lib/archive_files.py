@@ -57,21 +57,18 @@ def tp_plan(
     tuples (source file, name inside archive)).
 
     A single file is archived under s_new_name plus its extension;
-    several files are zipped into s_new_name.zip, each keeping
-    whatever follows the prefix in its name (e.g. '_1.jpg').
+    several files are zipped into s_new_name.zip, each keeping its
+    original (short) file name inside the zip.
     """
     assert ls_files, 'ls_files must not be empty'
     assert s_new_name, 's_new_name must not be empty'
-
-    n_prefix = len(os.path.basename(s_path_prefix))
 
     if len(ls_files) == 1:
         s_ext = os.path.splitext(ls_files[0])[1]
         return (s_new_name + s_ext, [(ls_files[0], s_new_name + s_ext)])
 
     ltp_members = [
-        (s_file, s_new_name + os.path.basename(s_file)[n_prefix:])
-        for s_file in ls_files]
+        (s_file, os.path.basename(s_file)) for s_file in ls_files]
     return (s_new_name + '.zip', ltp_members)
 
 

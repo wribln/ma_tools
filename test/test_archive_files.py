@@ -69,7 +69,7 @@ class TestArchiveFiles(unittest.TestCase):
         self.assertEqual(s_name, 'NEW.zip')
         self.assertEqual(
             [s_member for _, s_member in ltp_members],
-            ['NEW_1.jpg', 'NEW_2.png'])
+            ['CSD_1.jpg', 'CSD_2.png'])
 
     def test_archive_single(self):
         """
@@ -105,8 +105,8 @@ class TestArchiveFiles(unittest.TestCase):
         for s_dest in self.ls_dest:
             with zipfile.ZipFile(os.path.join(s_dest, 'NEW.zip')) as o_zip:
                 self.assertEqual(
-                    sorted(o_zip.namelist()), ['NEW_1.txt', 'NEW_2 x.pdf'])
-                self.assertEqual(o_zip.read('NEW_1.txt'), b'one')
+                    sorted(o_zip.namelist()), ['CSD_1.txt', 'CSD_2 x.pdf'])
+                self.assertEqual(o_zip.read('CSD_1.txt'), b'one')
 
     def test_archive_failures_keep_files(self):
         """
