@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#
+# mit >
+#		source ./pf.func
+#
+# im Terminal starten (works from any directory afterwards)
+#
+_pf_dir="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+pf() {
+  "$_pf_dir/pf.sh" ~/"$1"
+}
