@@ -101,6 +101,9 @@ def i_archive_and_copy(
 
     print("Files to be archived as {0}:".format(s_archive_name))
     for s_file, s_member in ltp_members:
+        # the new name is already shown above: abbreviate it here
+        if s_member.startswith(s_filename):
+            s_member = '<new name>' + s_member[len(s_filename):]
         print("  {0}\n    -> {1}".format(s_file, s_member))
     print("Destinations:")
     for s_dest in ls_dest_dirs:
