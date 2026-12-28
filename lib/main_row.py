@@ -123,12 +123,18 @@ def i_archive_and_copy(
     # paste the archive filename into the spreadsheet,
     # then the snippet into the web page
 
+    # the content is also shown, so it can be copied from the screen
+    # should the clipboard be changed before it is pasted
+
     pyperclip.copy(s_archive_name)
-    input("\nThe archive filename is on the clipboard: paste it into the "
-          "spreadsheet,\nthen press Enter. ")
+    print("\n{0}".format(s_archive_name))
+    input("\nThe archive filename (above) is on the clipboard: paste it into "
+          "the spreadsheet,\nthen press Enter. ")
+
     pyperclip.copy(s_snippet)
-    input("\nThe HTML snippet is on the clipboard: paste it into the "
-          "web page,\nthen press Enter. ")
+    print("\n{0}".format(s_snippet))
+    input("\nThe HTML snippet (above) is on the clipboard: paste it into "
+          "the web page,\nthen press Enter. ")
 
     # the record has been processed: empty the clipboard so that
     # a second call cannot process the same record again
