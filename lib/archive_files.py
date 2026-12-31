@@ -98,6 +98,8 @@ def s_archive(
     new name into every directory in ls_dest_dirs, then remove the
     original files. Returns the name of the archived file.
 
+    An original which is itself one of the requested copies is kept.
+
     An existing identical file in a destination is accepted (so a run
     can be repeated after a partial failure); an existing file with
     different contents is an error and nothing is changed.
@@ -152,9 +154,14 @@ def s_archive(
                     "Cannot copy to >{0}<: {1}".format(s_target, o_this_error)
                     ) from o_this_error
 
-    # everything is archived: remove the originals
+    # everything is archived: remove the originals, but never one of
+    # the copies just requested
 
+    ls_targets = [os.path.join(s_dest, s_archive_name)
+                  for s_dest in ls_dest_dirs]
     for s_file, _ in ltp_members:
-        os.remove(s_file)
+        if not any(os.path.samefile(s_file, s_target)
+                   for s_target in ls_targets):
+            os.remove(s_file)
 
     return s_archive_name

@@ -149,6 +149,17 @@ class TestArchiveFiles(unittest.TestCase):
         self.assertTrue(os.path.exists(s_file))
         self.assertEqual(os.listdir(self.s_dest1), [])
 
+    def test_archive_source_is_a_destination(self):
+        """
+        a source which is also one of the requested copies is kept
+        """
+        s_file = os.path.join(self.s_dest1, 'NEW.pdf')
+        _touch(s_file, 'content')
+        self.assertEqual(
+            lib.s_archive([s_file], 'NEW', self.ls_dest), 'NEW.pdf')
+        for s_dest in self.ls_dest:
+            self.assertTrue(os.path.isfile(os.path.join(s_dest, 'NEW.pdf')))
+
     def test_archive_repeat_after_partial_run(self):
         """
         an identical file in a destination is accepted
